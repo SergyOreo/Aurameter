@@ -43,6 +43,6 @@ dependencies {
     androidTestImplementation(libs.androidx.espresso.core)
     androidTestImplementation(libs.androidx.junit)
 
-// Coil para cargar imágenes
+    // Coil para cargar imágenes
     implementation("io.coil-kt:coil:2.4.0")
 }
