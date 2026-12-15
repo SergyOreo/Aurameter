@@ -2,6 +2,7 @@ package com.example.holamundo2026
 
 import android.content.Intent
 import android.os.Bundle
+import android.util.Patterns
 import android.widget.Button
 import android.widget.EditText
 import android.widget.TextView
@@ -10,6 +11,7 @@ import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import com.example.holamundo2026.db.UsuarioFBHelper
 
 class LoginActivity : AppCompatActivity() {
 
@@ -34,27 +36,80 @@ class LoginActivity : AppCompatActivity() {
         val txtOlvidada = findViewById<TextView>(R.id.txtOlvidada)
         val txtInvitado = findViewById<TextView>(R.id.txtInvitado)
 
-        // Iniciar sesión y entrar al Menú Principal
+        val usuarios = UsuarioFBHelper()
+
+        fun irAlMenu() {
+            startActivity(Intent(this, MenuActivity::class.java))
+            finish()
+        }
+
+        fun datosValidos(): Boolean {
+            val email = etUsuario.text.toString().trim()
+            if (!Patterns.EMAIL_ADDRESS.matcher(email).matches()) {
+                etUsuario.error = "Correo no válido"
+                return false
+            }
+            if (etPassword.text.length < 6) {
+                etPassword.error = "Mínimo 6 caracteres"
+                return false
+            }
+            return true
+        }
+
+        fun alternarBotones(habilitado: Boolean) {
+            btnLogin.isEnabled = habilitado
+            btnRegistro.isEnabled = habilitado
+        }
+
+        // Si ya hay sesión iniciada, saltar el login
+        if (usuarios.usuarioActual != null) {
+            irAlMenu()
+            return
+        }
+
         btnLogin.setOnClickListener {
-            val user = etUsuario.text.toString().trim()
-            val nombre = if (user.isNotEmpty()) user else "Aventurero"
-            Toast.makeText(this, "¡Bienvenido de nuevo, $nombre! 🚀", Toast.LENGTH_SHORT).show()
-            val intent = Intent(this, MenuActivity::class.java)
-            startActivity(intent)
-            finish()
+            if (!datosValidos()) return@setOnClickListener
+            alternarBotones(false)
+            usuarios.iniciarSesion(
+                etUsuario.text.toString().trim(), etPassword.text.toString(),
+                onSuccess = {
+                    Toast.makeText(this, "¡Bienvenido de nuevo! 🚀", Toast.LENGTH_SHORT).show()
+                    irAlMenu()
+                },
+                onFailure = {
+                    alternarBotones(true)
+                    Toast.makeText(this, it, Toast.LENGTH_LONG).show()
+                }
+            )
         }
 
-        // Crear Cuenta
         btnRegistro.setOnClickListener {
-            Toast.makeText(this, "🎉 ¡Cuenta creada con éxito! Entrando...", Toast.LENGTH_SHORT).show()
-            val intent = Intent(this, MenuActivity::class.java)
-            startActivity(intent)
-            finish()
+            if (!datosValidos()) return@setOnClickListener
+            alternarBotones(false)
+            usuarios.registrar(
+                etUsuario.text.toString().trim(), etPassword.text.toString(),
+                onSuccess = {
+                    Toast.makeText(this, "🎉 ¡Cuenta creada con éxito!", Toast.LENGTH_SHORT).show()
+                    irAlMenu()
+                },
+                onFailure = {
+                    alternarBotones(true)
+                    Toast.makeText(this, it, Toast.LENGTH_LONG).show()
+                }
+            )
         }
 
-        // Recuperar contraseña
         txtOlvidada.setOnClickListener {
-            Toast.makeText(this, "📩 Te hemos enviado un correo de recuperación", Toast.LENGTH_SHORT).show()
+            val email = etUsuario.text.toString().trim()
+            if (!Patterns.EMAIL_ADDRESS.matcher(email).matches()) {
+                etUsuario.error = "Escribe tu correo primero"
+                return@setOnClickListener
+            }
+            usuarios.recuperarPassword(
+                email,
+                onSuccess = { Toast.makeText(this, "📩 Correo de recuperación enviado", Toast.LENGTH_SHORT).show() },
+                onFailure = { Toast.makeText(this, it, Toast.LENGTH_LONG).show() }
+            )
         }
 
         // Entrar como invitado
