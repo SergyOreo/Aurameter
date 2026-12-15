@@ -1,0 +1,230 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/bg_aurameter"
+    tools:context=".RuletaActivity">
+
+    <!-- ========================================== -->
+    <!-- CABECERA                                   -->
+    <!-- ========================================== -->
+
+    <Button
+        android:id="@+id/button_volver"
+        android:layout_width="wrap_content"
+        android:layout_height="44dp"
+        android:layout_marginStart="16dp"
+        android:layout_marginTop="16dp"
+        android:backgroundTint="#FFFFFF"
+        android:text="‹ Volver"
+        android:textAllCaps="false"
+        android:textColor="@color/aura_purple"
+        android:textSize="14sp"
+        android:textStyle="bold"
+        app:cornerRadius="20dp"
+        app:elevation="4dp"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <TextView
+        android:id="@+id/textViewTitle"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="🎰 RULETA"
+        android:textColor="@color/aura_purple"
+        android:textSize="26sp"
+        android:textStyle="bold"
+        app:layout_constraintBottom_toBottomOf="@id/button_volver"
+        app:layout_constraintEnd_toStartOf="@id/textViewAura"
+        app:layout_constraintStart_toEndOf="@id/button_volver"
+        app:layout_constraintTop_toTopOf="@id/button_volver" />
+
+    <TextView
+        android:id="@+id/textViewAura"
+        android:layout_width="wrap_content"
+        android:layout_height="44dp"
+        android:layout_marginEnd="16dp"
+        android:layout_marginTop="16dp"
+        android:background="@drawable/bg_rounded_input"
+        android:gravity="center"
+        android:paddingHorizontal="14dp"
+        android:text="✨ 2.450"
+        android:textColor="@color/aura_dark"
+        android:textSize="16sp"
+        android:textStyle="bold"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <!-- ========================================== -->
+    <!-- RULETA Y PUNTERO                           -->
+    <!-- ========================================== -->
+
+    <TextView
+        android:id="@+id/textViewPointer"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
+        android:elevation="14dp"
+        android:text="🔻"
+        android:textColor="@color/aura_coral"
+        android:textSize="32sp"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/button_volver" />
+
+    <ImageView
+        android:id="@+id/imageViewRuleta"
+        android:layout_width="260dp"
+        android:layout_height="260dp"
+        android:adjustViewBounds="true"
+        android:contentDescription="Ruleta del Aura"
+        android:scaleType="fitCenter"
+        android:src="@drawable/logo_aurameter"
+        app:layout_constraintDimensionRatio="1:1"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/textViewPointer" />
+
+    <!-- Centro de la ruleta -->
+    <TextView
+        android:id="@+id/textViewRuletaCenter"
+        android:layout_width="70dp"
+        android:layout_height="70dp"
+        android:background="@drawable/bg_rounded_input"
+        android:elevation="16dp"
+        android:gravity="center"
+        android:text="✨\nAURA"
+        android:textAlignment="center"
+        android:textColor="@color/aura_purple"
+        android:textSize="14sp"
+        android:textStyle="bold"
+        app:layout_constraintBottom_toBottomOf="@id/imageViewRuleta"
+        app:layout_constraintEnd_toEndOf="@id/imageViewRuleta"
+        app:layout_constraintStart_toStartOf="@id/imageViewRuleta"
+        app:layout_constraintTop_toTopOf="@id/imageViewRuleta" />
+
+    <!-- ========================================== -->
+    <!-- RESULTADO                                  -->
+    <!-- ========================================== -->
+
+    <TextView
+        android:id="@+id/textViewResult"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="20dp"
+        android:layout_marginTop="10dp"
+        android:gravity="center"
+        android:text="🍀 ¿GANARÁS O PERDERÁS? 🍀"
+        android:textColor="@color/aura_purple"
+        android:textSize="20sp"
+        android:textStyle="bold"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/imageViewRuleta" />
+
+    <!-- ========================================== -->
+    <!-- TARJETA DE APUESTA Y ACCIONES              -->
+    <!-- ========================================== -->
+
+    <com.google.android.material.card.MaterialCardView
+        android:id="@+id/cardApuesta"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="20dp"
+        android:layout_marginTop="12dp"
+        android:layout_marginBottom="16dp"
+        app:cardBackgroundColor="@color/aura_card_bg"
+        app:cardCornerRadius="30dp"
+        app:cardElevation="8dp"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/textViewResult"
+        app:layout_constraintVertical_bias="0.2">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_horizontal"
+            android:orientation="vertical"
+            android:padding="18dp">
+
+            <TextView
+                android:id="@+id/textViewBetTitle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="🎯 TU APUESTA"
+                android:textColor="@color/aura_gray"
+                android:textSize="14sp"
+                android:textStyle="bold" />
+
+            <!-- Controles de apuesta (+ / -) -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:gravity="center"
+                android:orientation="horizontal">
+
+                <Button
+                    android:id="@+id/buttonLess"
+                    android:layout_width="54dp"
+                    android:layout_height="54dp"
+                    android:backgroundTint="@color/aura_coral"
+                    android:insetTop="0dp"
+                    android:insetBottom="0dp"
+                    android:padding="0dp"
+                    android:text="−"
+                    android:textColor="#FFFFFF"
+                    android:textSize="28sp"
+                    android:textStyle="bold"
+                    app:cornerRadius="27dp" />
+
+                <TextView
+                    android:id="@+id/textViewBet"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginHorizontal="20dp"
+                    android:text="✨ 100"
+                    android:textColor="@color/aura_dark"
+                    android:textSize="32sp"
+                    android:textStyle="bold" />
+
+                <Button
+                    android:id="@+id/buttonMore"
+                    android:layout_width="54dp"
+                    android:layout_height="54dp"
+                    android:backgroundTint="@color/aura_teal"
+                    android:insetTop="0dp"
+                    android:insetBottom="0dp"
+                    android:padding="0dp"
+                    android:text="+"
+                    android:textColor="#FFFFFF"
+                    android:textSize="28sp"
+                    android:textStyle="bold"
+                    app:cornerRadius="27dp" />
+            </LinearLayout>
+
+            <!-- Botón Girar -->
+            <Button
+                android:id="@+id/buttonSpin"
+                android:layout_width="match_parent"
+                android:layout_height="60dp"
+                android:layout_marginTop="14dp"
+                android:backgroundTint="@color/aura_teal"
+                android:text="🚀 ¡GIRAR! • 100 AURA"
+                android:textAllCaps="false"
+                android:textColor="#FFFFFF"
+                android:textSize="19sp"
+                android:textStyle="bold"
+                app:cornerRadius="24dp"
+                app:elevation="6dp" />
+
+        </LinearLayout>
+
+    </com.google.android.material.card.MaterialCardView>
+
+</androidx.constraintlayout.widget.ConstraintLayout>

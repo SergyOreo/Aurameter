@@ -1,0 +1,9 @@
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <!-- Base application theme. -->
+    <style name="Base.Theme.HolaMundo2026" parent="Theme.Material3.Light.NoActionBar">
+        <item name="android:windowBackground">@color/bg_aurameter</item>
+        <item name="android:windowDisablePreview">true</item>
+    </style>
+
+    <style name="Theme.HolaMundo2026" parent="Base.Theme.HolaMundo2026" />
+</resources>

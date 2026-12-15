@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Colores base -->
+    <color name="black">#FF000000</color>
+    <color name="white">#FFFFFFFF</color>
+
+    <!-- Paleta de Diseño Aurameter -->
+    <color name="bg_aurameter">#EAFBFF</color>
+    <color name="aura_card_bg">#FFFFFFFF</color>
+    <color name="aura_purple">#6C63FF</color>
+    <color name="aura_purple_dark">#7C3AED</color>
+    <color name="aura_teal">#4ECDC4</color>
+    <color name="aura_pink">#FF8FAB</color>
+    <color name="aura_coral">#FF6B6B</color>
+    <color name="aura_yellow">#FFD166</color>
+    <color name="aura_dark">#2D3748</color>
+    <color name="aura_gray">#718096</color>
+    <color name="aura_light_gray">#E2E8F0</color>
+    <color name="aura_input_bg">#F4F8FA</color>
+    <color name="aura_input_stroke">#E0E7EC</color>
+
+    <!-- Compatibilidad Ruleta -->
+    <color name="ruleta_background">#EAFBFF</color>
+    <color name="ruleta_purple">#6C63FF</color>
+    <color name="ruleta_red">#FF6B6B</color>
+    <color name="ruleta_green">#4ECDC4</color>
+    <color name="ruleta_yellow">#FFD166</color>
+</resources>
