@@ -8,6 +8,7 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.cardview.widget.CardView
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import coil.load
 
 class MainActivity : AppCompatActivity() {
 
@@ -18,6 +19,7 @@ class MainActivity : AppCompatActivity() {
         val btnJugar = findViewById<Button>(R.id.btnJugar)
         val btnLogin = findViewById<Button>(R.id.btnLogin)
         val cardInfo = findViewById<CardView>(R.id.cardInfo)
+        val urlFoto = "https://raw.githubusercontent.com/usuario/repo/main/imagenes/foto.jpg"
 
         // Botón ¡JUGAR! lleva al Menú de juego
         btnJugar.setOnClickListener {
@@ -36,5 +38,11 @@ class MainActivity : AppCompatActivity() {
             val intent = Intent(this, MenuActivity::class.java)
             startActivity(intent)
         }
+
+    }
+
+    private fun loadFromUrl() {
+        val imageUrl = "https://raw.githubusercontent.com/crufigar/crufigar/main/recursos/gatito.jpg"
+        imageFromUrl.load(imageUrl)
     }
 }
