@@ -2,67 +2,123 @@ package com.example.holamundo2026
 
 import android.content.Intent
 import android.os.Bundle
+import android.view.View
 import android.widget.Button
 import android.widget.EditText
 import android.widget.TextView
 import android.widget.Toast
-import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
-import androidx.core.view.ViewCompat
-import androidx.core.view.WindowInsetsCompat
+import com.google.android.gms.tasks.OnCompleteListener
+import com.google.android.gms.tasks.Task
+import com.google.firebase.auth.AuthResult
+import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.firestore.DocumentSnapshot
+import com.example.holamundo2026.db.FBHelper
+import java.util.Locale
 
-class LoginActivity : AppCompatActivity() {
+class LoginActivity : AppCompatActivity(), View.OnClickListener {
+    private lateinit var campoUsuario: EditText
+    private lateinit var campoClave: EditText
+    private lateinit var boton: Button
+    private val auth = FirebaseAuth.getInstance()
+    private var ingresando = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
-        setContentView(R.layout.activity_login)
+        // Declaración
+        val invitado: TextView
 
-        // Manejo de insets para bordes de pantalla
-        findViewById<android.view.View>(android.R.id.content)?.let { root ->
-            ViewCompat.setOnApplyWindowInsetsListener(root) { v, insets ->
-                val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
-                v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom)
-                insets
+        // Inicialización
+        super.onCreate(savedInstanceState)
+        setContentView(R.layout.activity_login)
+        aplicarInsets(findViewById<View>(android.R.id.content))
+        cargarLogo(findViewById(R.id.imgMascota))
+        campoUsuario = findViewById(R.id.etUsuario)
+        campoClave = findViewById(R.id.etPassword)
+        boton = findViewById(R.id.btnLogin)
+        invitado = findViewById(R.id.txtInvitado)
+
+        // Ejecución
+        boton.setOnClickListener(this)
+        invitado.setOnClickListener(this)
+    }
+
+    override fun onClick(view: View) {
+        if (!ingresando) {
+            if (view.id == R.id.txtInvitado) {
+                auth.signOut()
+                abrirMenu()
+            } else {
+                iniciarSesion()
             }
         }
+    }
 
-        val etUsuario = findViewById<EditText>(R.id.etUsuario)
-        val etPassword = findViewById<EditText>(R.id.etPassword)
-        val btnLogin = findViewById<Button>(R.id.btnLogin)
-        val btnRegistro = findViewById<Button>(R.id.btnRegistro)
-        val txtOlvidada = findViewById<TextView>(R.id.txtOlvidada)
-        val txtInvitado = findViewById<TextView>(R.id.txtInvitado)
+    private fun iniciarSesion() {
+        // Declaración
+        val usuario: String
+        val clave: String
 
-        // Iniciar sesión y entrar al Menú Principal
-        btnLogin.setOnClickListener {
-            val user = etUsuario.text.toString().trim()
-            val nombre = if (user.isNotEmpty()) user else "Aventurero"
-            Toast.makeText(this, "¡Bienvenido de nuevo, $nombre! 🚀", Toast.LENGTH_SHORT).show()
-            val intent = Intent(this, MenuActivity::class.java)
-            startActivity(intent)
-            finish()
+        // Inicialización
+        usuario = campoUsuario.text.toString().trim().lowercase(Locale.ROOT)
+        clave = campoClave.text.toString()
+
+        // Ejecución
+        if (usuario !in setOf("amelero", "sergio", "muriel", "ivan") ||
+            !clave.matches(Regex("[0-9]{4}"))
+        ) {
+            mostrarError("Revisa el usuario y el PIN de cuatro dígitos.")
+        } else {
+            ingresando = true
+            boton.isEnabled = false
+            auth.signOut()
+            auth.signInWithEmailAndPassword("$usuario@aurameter.invalid", "$usuario-$clave")
+                .addOnCompleteListener(this, object : OnCompleteListener<AuthResult> {
+                    override fun onComplete(task: Task<AuthResult>) {
+                        // Declaración
+                        val uid: String?
+
+                        // Inicialización
+                        uid = if (task.isSuccessful) task.result.user?.uid else null
+
+                        // Ejecución
+                        if (uid == null) {
+                            mostrarError("No se pudo iniciar sesión. Revisa tus datos y tu conexión.")
+                        } else {
+                            validarPerfil(uid)
+                        }
+                    }
+                })
         }
+    }
 
-        // Crear Cuenta
-        btnRegistro.setOnClickListener {
-            Toast.makeText(this, "🎉 ¡Cuenta creada con éxito! Entrando...", Toast.LENGTH_SHORT).show()
-            val intent = Intent(this, MenuActivity::class.java)
-            startActivity(intent)
-            finish()
-        }
+    private fun validarPerfil(uid: String) {
+        FBHelper().obtenerPerfil(uid)
+            .addOnCompleteListener(this, object : OnCompleteListener<DocumentSnapshot> {
+                override fun onComplete(task: Task<DocumentSnapshot>) {
+                    if (task.isSuccessful && task.result.exists()) {
+                        abrirMenu()
+                    } else {
+                        auth.signOut()
+                        mostrarError("No se pudo cargar un perfil autorizado.")
+                    }
+                }
+            })
+    }
 
-        // Recuperar contraseña
-        txtOlvidada.setOnClickListener {
-            Toast.makeText(this, "📩 Te hemos enviado un correo de recuperación", Toast.LENGTH_SHORT).show()
-        }
+    override fun onResume() {
+        super.onResume()
+        ingresando = false
+        boton.isEnabled = true
+    }
 
-        // Entrar como invitado
-        txtInvitado.setOnClickListener {
-            Toast.makeText(this, "🎮 Entrando en Modo Invitado", Toast.LENGTH_SHORT).show()
-            val intent = Intent(this, MenuActivity::class.java)
-            startActivity(intent)
-            finish()
-        }
+    private fun mostrarError(mensaje: String) {
+        ingresando = false
+        boton.isEnabled = true
+        Toast.makeText(this, mensaje, Toast.LENGTH_LONG).show()
+    }
+
+    private fun abrirMenu() {
+        startActivity(Intent(this, MenuActivity::class.java))
+        finish()
     }
 }

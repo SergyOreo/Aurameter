@@ -12,22 +12,28 @@
     <!-- CABECERA                                   -->
     <!-- ========================================== -->
 
-    <Button
+    <com.google.android.material.button.MaterialButton
         android:id="@+id/button_volver"
         android:layout_width="wrap_content"
-        android:layout_height="44dp"
+        android:layout_height="40dp"
         android:layout_marginStart="16dp"
         android:layout_marginTop="16dp"
         android:backgroundTint="#FFFFFF"
+        android:insetTop="0dp"
+        android:insetBottom="0dp"
+        android:minWidth="0dp"
+        android:paddingHorizontal="14dp"
         android:text="‹ Volver"
         android:textAllCaps="false"
         android:textColor="@color/aura_purple"
-        android:textSize="14sp"
+        android:textSize="13sp"
         android:textStyle="bold"
         app:cornerRadius="20dp"
-        app:elevation="4dp"
+        app:elevation="2dp"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent" />
+        app:layout_constraintTop_toTopOf="parent"
+        app:strokeColor="#E2E8F0"
+        app:strokeWidth="1dp" />
 
     <TextView
         android:id="@+id/textViewTitle"
@@ -35,7 +41,7 @@
         android:layout_height="wrap_content"
         android:text="🎰 RULETA"
         android:textColor="@color/aura_purple"
-        android:textSize="26sp"
+        android:textSize="22sp"
         android:textStyle="bold"
         app:layout_constraintBottom_toBottomOf="@id/button_volver"
         app:layout_constraintEnd_toStartOf="@id/textViewAura"
@@ -45,15 +51,15 @@
     <TextView
         android:id="@+id/textViewAura"
         android:layout_width="wrap_content"
-        android:layout_height="44dp"
-        android:layout_marginEnd="16dp"
+        android:layout_height="40dp"
         android:layout_marginTop="16dp"
+        android:layout_marginEnd="16dp"
         android:background="@drawable/bg_rounded_input"
         android:gravity="center"
         android:paddingHorizontal="14dp"
         android:text="✨ 2.450"
         android:textColor="@color/aura_dark"
-        android:textSize="16sp"
+        android:textSize="14sp"
         android:textStyle="bold"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
@@ -77,8 +83,8 @@
 
     <ImageView
         android:id="@+id/imageViewRuleta"
-        android:layout_width="260dp"
-        android:layout_height="260dp"
+        android:layout_width="210dp"
+        android:layout_height="210dp"
         android:adjustViewBounds="true"
         android:contentDescription="Ruleta del Aura"
         android:scaleType="fitCenter"
@@ -117,9 +123,9 @@
         android:layout_marginHorizontal="20dp"
         android:layout_marginTop="10dp"
         android:gravity="center"
-        android:text="🍀 ¿GANARÁS O PERDERÁS? 🍀"
+        android:text="Toca girar o sacude para probar suerte"
         android:textColor="@color/aura_purple"
-        android:textSize="20sp"
+        android:textSize="18sp"
         android:textStyle="bold"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
@@ -137,13 +143,15 @@
         android:layout_marginTop="12dp"
         android:layout_marginBottom="16dp"
         app:cardBackgroundColor="@color/aura_card_bg"
-        app:cardCornerRadius="30dp"
-        app:cardElevation="8dp"
-        app:layout_constraintBottom_toBottomOf="parent"
+        app:cardCornerRadius="26dp"
+        app:cardElevation="4dp"
+        app:layout_constraintBottom_toTopOf="@id/cardMenuInferior"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@id/textViewResult"
-        app:layout_constraintVertical_bias="0.2">
+        app:layout_constraintVertical_bias="0.3"
+        app:strokeColor="#E2E8F0"
+        app:strokeWidth="1dp">
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -226,5 +234,7 @@
         </LinearLayout>
 
     </com.google.android.material.card.MaterialCardView>
+
+    <include layout="@layout/include_menu_inferior" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>

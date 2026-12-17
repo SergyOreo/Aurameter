@@ -1,3 +1,9 @@
 <resources>
     <string name="app_name">HolaMundo2026</string>
+    <string name="movimiento_titulo">Movimiento</string>
+    <string name="movimiento_instrucciones">Agita el teléfono dos veces seguidas para abrir la ruleta e iniciar un giro. También puedes hacerlo en la pantalla de la ruleta.</string>
+    <string name="movimiento_no_disponible">El acelerómetro no está disponible. Puedes abrir la ruleta y girar con el botón.</string>
+    <string name="movimiento_ruleta">Abrir la ruleta</string>
+    <string name="navegacion_volver">Volver</string>
+    <string name="logo_github_url" translatable="false">https://raw.githubusercontent.com/SergyOreo/Aurameter/melero/app/src/main/res/drawable-nodpi/logo_aurameter.png</string>
 </resources>

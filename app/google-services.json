@@ -1,13 +1,13 @@
 {
   "project_info": {
-    "project_number": "12497582108",
-    "project_id": "aurameter-d2676",
-    "storage_bucket": "aurameter-d2676.firebasestorage.app"
+    "project_number": "306202476897",
+    "project_id": "aurameter-c0739",
+    "storage_bucket": "aurameter-c0739.firebasestorage.app"
   },
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:12497582108:android:facc9d1fcde04fcdbac7d9",
+        "mobilesdk_app_id": "1:306202476897:android:05a5045695c0d41ad2c520",
         "android_client_info": {
           "package_name": "com.example.holamundo2026"
         }
@@ -15,7 +15,7 @@
       "oauth_client": [],
       "api_key": [
         {
-          "current_key": "AIzaSyCrxNfOPSl72LKFhzH38NGtDkFUuKbAB8U"
+          "current_key": "AIzaSyAs8kpHJ1bcR7W0wcu4u8MS4ZevxfdfUTE"
         }
       ],
       "services": {

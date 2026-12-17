@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<com.google.android.material.card.MaterialCardView
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginHorizontal="16dp"
+    android:layout_marginVertical="5dp"
+    app:cardBackgroundColor="@color/aura_card_bg"
+    app:cardCornerRadius="18dp"
+    app:cardElevation="3dp"
+    app:strokeColor="@color/aura_input_stroke"
+    app:strokeWidth="1dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:padding="14dp">
+
+        <TextView
+            android:id="@+id/txtPuestoRanking"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:background="@drawable/bg_rounded_input"
+            android:gravity="center"
+            android:textColor="@color/aura_purple"
+            android:textSize="15sp"
+            android:textStyle="bold"
+            tools:text="#1" />
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="12dp"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/txtNombreRanking"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textColor="@color/aura_dark"
+                android:textSize="16sp"
+                android:textStyle="bold"
+                tools:text="amelero" />
+
+            <TextView
+                android:id="@+id/txtUbicacionRanking"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:textColor="@color/aura_gray"
+                android:textSize="12sp"
+                tools:text="📍 Ubicación en tiempo real pendiente" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/txtAuraRanking"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:background="@drawable/bg_rounded_input"
+            android:backgroundTint="#DFFCF7"
+            android:paddingHorizontal="12dp"
+            android:paddingVertical="6dp"
+            android:textColor="#17635E"
+            android:textSize="14sp"
+            android:textStyle="bold"
+            tools:text="✨ 2400" />
+
+    </LinearLayout>
+
+</com.google.android.material.card.MaterialCardView>

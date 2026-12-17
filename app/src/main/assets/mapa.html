@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="es"><head><meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>html,body,#mapa{height:100%;margin:0}body{font-family:sans-serif}#estado{position:absolute;top:8px;left:45px;z-index:1000;background:white;padding:6px;border-radius:4px}</style>
+</head><body><div id="mapa" role="img" aria-label="Mapa de jugadores"></div><div id="estado" role="status">Cargando mapa…</div>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script>
+var mapa;
+var capa;
+var pendientes;
+mapa = null;
+capa = null;
+pendientes = [];
+function mostrarJugadores(jugadores) {
+    // Declaración
+    var i;
+    var punto;
+    var contenido;
+    var posiciones;
+    // Inicialización
+    pendientes = jugadores;
+    posiciones = [];
+    // Ejecución
+    if (mapa !== null) {
+        capa.clearLayers();
+        for (i = 0; i < jugadores.length; i++) {
+            punto = jugadores[i];
+            contenido = document.createElement('div');
+            contenido.textContent = punto.nombre + ' · ' + punto.aura + ' Aura · ' + punto.fecha;
+            L.marker([punto.latitud,punto.longitud]).addTo(capa).bindPopup(contenido);
+            posiciones.push([punto.latitud,punto.longitud]);
+        }
+        if (posiciones.length > 0) { mapa.fitBounds(posiciones,{padding:[30,30],maxZoom:12}); }
+        document.getElementById('estado').textContent = jugadores.length + ' jugadores con ubicación';
+    }
+}
+if (typeof L !== 'undefined') {
+    mapa = L.map('mapa').setView([40.2,-3.6],5);
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:18,attribution:'© OpenStreetMap'}).addTo(mapa);
+    capa = L.layerGroup().addTo(mapa);
+    mostrarJugadores(pendientes);
+} else {
+    document.getElementById('estado').textContent = 'Sin conexión para cargar el mapa';
+}
+</script></body></html>

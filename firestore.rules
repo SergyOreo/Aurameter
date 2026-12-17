@@ -1,0 +1,72 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function autorizado(uid) {
+      return uid in ['ayTXiGnxu3Xm8HJsqyGA7hOnsuz2', '6SGhaza8j5RnRCf8dpflZX7A4cD3',
+                     'ygnJYZdsmnNwhBRmG0PQfMnqe5l1', 'BJVsGgWiCJVDdxOYbfHoBSN6M3U2'];
+    }
+    function equipo() { return request.auth != null && autorizado(request.auth.uid); }
+    function propio(uid) { return equipo() && request.auth.uid == uid; }
+    function salaPermitida(sala) {
+      return equipo() && (sala == 'general'
+        || (sala.matches('priv_[A-Za-z0-9]+_[A-Za-z0-9]+')
+          && exists(/databases/$(database)/documents/amistades/$(sala.replace('priv_', '')))
+          && request.auth.uid in get(/databases/$(database)/documents/amistades/$(sala.replace('priv_', ''))).data.participantes
+          && get(/databases/$(database)/documents/amistades/$(sala.replace('priv_', ''))).data.estado == 'aceptada')
+        || (sala.matches('grupo_[A-Za-z0-9]+')
+          && exists(/databases/$(database)/documents/grupos/$(sala.replace('grupo_', '')))
+          && request.auth.uid in get(/databases/$(database)/documents/grupos/$(sala.replace('grupo_', ''))).data.miembros));
+    }
+    match /jugadores/{uid} {
+      allow read: if equipo();
+      allow update: if propio(uid) && (
+        (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['aura'])
+          && request.resource.data.aura is int && request.resource.data.aura >= 0
+          && request.resource.data.aura <= 2147483647)
+        || (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['latitud','longitud','ubicacionActualizada'])
+          && request.resource.data.latitud is number && request.resource.data.latitud >= -90 && request.resource.data.latitud <= 90
+          && request.resource.data.longitud is number && request.resource.data.longitud >= -180 && request.resource.data.longitud <= 180
+          && request.resource.data.ubicacionActualizada == request.time));
+      match /recompensas/{id} {
+        allow read: if propio(uid);
+        allow create: if propio(uid) && request.resource.data.keys().hasOnly(['cantidad','fecha'])
+          && request.resource.data.cantidad is int && request.resource.data.cantidad > 0
+          && request.resource.data.fecha == request.time;
+      }
+    }
+    match /configuracion/retos { allow read: if true; }
+    match /amistades/{parId} {
+      allow read: if equipo() && request.auth.uid in resource.data.participantes;
+      allow create: if equipo() && request.resource.data.keys().hasOnly(['de','para','participantes','estado','fecha'])
+        && request.resource.data.de == request.auth.uid && autorizado(request.resource.data.para)
+        && request.resource.data.de != request.resource.data.para
+        && request.resource.data.participantes.size() == 2
+        && request.resource.data.de in request.resource.data.participantes && request.resource.data.para in request.resource.data.participantes
+        && (parId == request.resource.data.de + '_' + request.resource.data.para || parId == request.resource.data.para + '_' + request.resource.data.de)
+        && request.resource.data.estado == 'pendiente' && request.resource.data.fecha == request.time;
+      allow update: if equipo() && request.auth.uid == resource.data.para && resource.data.estado == 'pendiente'
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['estado'])
+        && request.resource.data.estado == 'aceptada';
+      allow delete: if equipo() && request.auth.uid in resource.data.participantes;
+    }
+    match /grupos/{id} {
+      allow read: if equipo() && request.auth.uid in resource.data.miembros;
+      allow create: if equipo() && request.resource.data.keys().hasOnly(['nombre','creador','miembros','fecha'])
+        && request.resource.data.creador == request.auth.uid
+        && request.auth.uid in request.resource.data.miembros
+        && request.resource.data.miembros is list && request.resource.data.miembros.size() >= 2
+        && request.resource.data.miembros.size() <= 4
+        && request.resource.data.miembros.toSet().hasOnly(['ayTXiGnxu3Xm8HJsqyGA7hOnsuz2','6SGhaza8j5RnRCf8dpflZX7A4cD3','ygnJYZdsmnNwhBRmG0PQfMnqe5l1','BJVsGgWiCJVDdxOYbfHoBSN6M3U2'])
+        && request.resource.data.nombre is string && request.resource.data.nombre.size() > 0 && request.resource.data.nombre.size() <= 40
+        && request.resource.data.fecha == request.time;
+    }
+    match /chats/{sala}/mensajes/{id} {
+      allow read: if salaPermitida(sala);
+      allow create: if salaPermitida(sala) && request.resource.data.keys().hasOnly(['uid','nombre','texto','fecha'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.nombre == get(/databases/$(database)/documents/jugadores/$(request.auth.uid)).data.nombre
+        && request.resource.data.texto is string && request.resource.data.texto.size() > 0
+        && request.resource.data.texto.size() <= 500 && request.resource.data.fecha == request.time;
+    }
+  }
+}
