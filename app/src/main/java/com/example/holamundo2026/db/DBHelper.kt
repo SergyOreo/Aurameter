@@ -2,6 +2,7 @@ package com.example.holamundo2026.db
 
 import android.content.ContentValues
 import android.content.Context
+import android.database.Cursor
 import android.database.sqlite.SQLiteDatabase
 import android.database.sqlite.SQLiteOpenHelper
 import com.example.holamundo2026.models.HistorialAura
@@ -9,91 +10,103 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
-class DBHelper(context: Context) : SQLiteOpenHelper(context, DATABASE_NAME, null, DATABASE_VERSION) {
-
+class DBHelper(context: Context, uid: String? = null) : SQLiteOpenHelper(
+    context, if (uid == null) "aurameter.db" else "aurameter_${uid}.db", null, 1
+) {
     companion object {
-        private const val DATABASE_NAME = "aurameter.db"
-        private const val DATABASE_VERSION = 1
-
-        const val TABLE_HISTORIAL = "historial_aura"
-        const val COLUMN_ID = "id"
-        const val COLUMN_TIPO = "tipo"
-        const val COLUMN_CANTIDAD = "cantidad"
-        const val COLUMN_DESCRIPCION = "descripcion"
-        const val COLUMN_SALDO_RESULTANTE = "saldo_resultante"
-        const val COLUMN_FECHA = "fecha"
+        private const val TABLA = "historial_aura"
+        private val columnas = arrayOf("id", "tipo", "cantidad", "descripcion", "saldo_resultante", "fecha")
     }
 
     override fun onCreate(db: SQLiteDatabase) {
-        val createTable = ("CREATE TABLE " + TABLE_HISTORIAL + " ("
-                + COLUMN_ID + " INTEGER PRIMARY KEY AUTOINCREMENT, "
-                + COLUMN_TIPO + " TEXT, "
-                + COLUMN_CANTIDAD + " INTEGER, "
-                + COLUMN_DESCRIPCION + " TEXT, "
-                + COLUMN_SALDO_RESULTANTE + " INTEGER, "
-                + COLUMN_FECHA + " TEXT)")
-        db.execSQL(createTable)
+        db.execSQL(
+            "CREATE TABLE $TABLA (id INTEGER PRIMARY KEY AUTOINCREMENT, tipo TEXT, " +
+                "cantidad INTEGER, descripcion TEXT, saldo_resultante INTEGER, fecha TEXT)"
+        )
     }
 
-    override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
-        db.execSQL("DROP TABLE IF EXISTS $TABLE_HISTORIAL")
-        onCreate(db)
-    }
+    override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {}
 
     fun registrarTransaccion(tipo: String, cantidad: Int, descripcion: String, saldoResultante: Int): Long {
-        val db = writableDatabase
-        val values = ContentValues().apply {
-            put(COLUMN_TIPO, tipo)
-            put(COLUMN_CANTIDAD, cantidad)
-            put(COLUMN_DESCRIPCION, descripcion)
-            put(COLUMN_SALDO_RESULTANTE, saldoResultante)
-            val sdf = SimpleDateFormat("dd/MM/yyyy HH:mm:ss", Locale.getDefault())
-            put(COLUMN_FECHA, sdf.format(Date()))
+        // Declaración
+        val datos: ContentValues
+        val formato: SimpleDateFormat
+        val id: Long
+
+        // Inicialización
+        datos = ContentValues()
+        formato = SimpleDateFormat("dd/MM/yyyy HH:mm:ss", Locale.getDefault())
+
+        // Ejecución
+        datos.put("tipo", tipo)
+        datos.put("cantidad", cantidad)
+        datos.put("descripcion", descripcion)
+        datos.put("saldo_resultante", saldoResultante)
+        datos.put("fecha", formato.format(Date()))
+        try {
+            id = writableDatabase.insert(TABLA, null, datos)
+        } finally {
+            close()
         }
-        val id = db.insert(TABLE_HISTORIAL, null, values)
-        db.close()
         return id
     }
 
     fun obtenerHistorial(): List<HistorialAura> {
-        val lista = mutableListOf<HistorialAura>()
-        val selectQuery = "SELECT * FROM $TABLE_HISTORIAL ORDER BY $COLUMN_ID DESC"
-        val db = readableDatabase
-        val cursor = db.rawQuery(selectQuery, null)
+        // Declaración
+        val historial: MutableList<HistorialAura>
+        var cursor: Cursor?
 
-        if (cursor.moveToFirst()) {
-            do {
-                val item = HistorialAura(
-                    id = cursor.getInt(cursor.getColumnIndexOrThrow(COLUMN_ID)),
-                    tipo = cursor.getString(cursor.getColumnIndexOrThrow(COLUMN_TIPO)),
-                    cantidad = cursor.getInt(cursor.getColumnIndexOrThrow(COLUMN_CANTIDAD)),
-                    descripcion = cursor.getString(cursor.getColumnIndexOrThrow(COLUMN_DESCRIPCION)),
-                    saldoResultante = cursor.getInt(cursor.getColumnIndexOrThrow(COLUMN_SALDO_RESULTANTE)),
-                    fecha = cursor.getString(cursor.getColumnIndexOrThrow(COLUMN_FECHA))
-                )
-                lista.add(item)
-            } while (cursor.moveToNext())
+        // Inicialización
+        historial = mutableListOf()
+        cursor = null
+
+        // Ejecución
+        try {
+            cursor = readableDatabase.query(TABLA, columnas, null, null, null, null, "id DESC")
+            while (cursor.moveToNext()) {
+                historial.add(HistorialAura(
+                    id = cursor.getInt(0),
+                    tipo = cursor.getString(1),
+                    cantidad = cursor.getInt(2),
+                    descripcion = cursor.getString(3),
+                    saldoResultante = cursor.getInt(4),
+                    fecha = cursor.getString(5)
+                ))
+            }
+        } finally {
+            cursor?.close()
+            close()
         }
-        cursor.close()
-        db.close()
-        return lista
+        return historial
     }
 
     fun obtenerUltimoSaldo(): Int? {
-        val db = readableDatabase
-        val cursor = db.rawQuery("SELECT $COLUMN_SALDO_RESULTANTE FROM $TABLE_HISTORIAL ORDER BY $COLUMN_ID DESC LIMIT 1", null)
-        var saldo: Int? = null
-        if (cursor.moveToFirst()) {
-            saldo = cursor.getInt(0)
+        // Declaración
+        var cursor: Cursor?
+        var saldo: Int?
+
+        // Inicialización
+        cursor = null
+        saldo = null
+
+        // Ejecución
+        try {
+            cursor = readableDatabase.query(TABLA, arrayOf("saldo_resultante"), null, null, null, null, "id DESC", "1")
+            if (cursor.moveToFirst()) {
+                saldo = cursor.getInt(0)
+            }
+        } finally {
+            cursor?.close()
+            close()
         }
-        cursor.close()
-        db.close()
         return saldo
     }
 
     fun limpiarHistorial() {
-        val db = writableDatabase
-        db.delete(TABLE_HISTORIAL, null, null)
-        db.close()
+        try {
+            writableDatabase.delete(TABLA, null, null)
+        } finally {
+            close()
+        }
     }
 }
